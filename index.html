@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Totskie Stamp</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;
+font-family:sans-serif;overflow:hidden}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ov{position:absolute;left:0;right:0;bottom:110px;padding:8px 10px;
+background:rgba(0,0,0,.5);font-size:13px;line-height:1.35}
+#bar{position:absolute;left:0;right:0;bottom:0;height:100px;
+display:flex;align-items:center;justify-content:center}
+#snap{width:72px;height:72px;border-radius:50%;
+border:5px solid #fff;background:#e53935}
+#res{display:none;position:absolute;inset:0;background:#000;
+flex-direction:column}
+#res img{flex:1;min-height:0;object-fit:contain;width:100%}
+#res div{display:flex;gap:8px;padding:10px}
+#res button{flex:1;padding:14px;font-size:16px;border:0;border-radius:8px}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<div id="ov">Gisugdan...</div>
+<div id="bar"><button id="snap"></button></div>
+<div id="res">
+<img id="img">
+<div>
+<button id="back">Balik</button>
+<button id="save">I-save</button>
+<button id="share">Share</button>
+</div>
+</div>
+<script>
+var P=[
+["Central 1",11.0511,124.3856],
+["Central 2",11.0500,124.3859],
+["Hinablayan (Central 3)",11.0489,124.3859],
+["Guiwan 1",11.0544,124.3861],
+["Guiwan 2",11.0524,124.3858],
+["Mazawalo (Lili-on)",11.0466,124.3855],
+["Pinagdait (Ypil I)",11.0484,124.3858],
+["Pinaghi-usa (Ypil II)",11.0474,124.3867],
+["Bitaog (Ypil III)",11.0467,124.3835],
+["Rizal",11.0262,124.4215],
+["Cambinoy",11.0210,124.4139],
+["Taberna",11.0228,124.4408],
+["Tambis",11.0366,124.4368],
+["Cantandoy",11.0450,124.4128],
+["Tinago",11.0548,124.4169]
+];
+var pos=null,gerr='',blob=null,nm='';
+var v=document.getElementById('cam');
+var ov=document.getElementById('ov');
+var res=document.getElementById('res');
+var img=document.getElementById('img');
+
+function dist(a,b,c,d){
+var r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;
+var h=Math.pow(Math.sin(x/2),2)+
+Math.cos(a*r)*Math.cos(c*r)*Math.pow(Math.sin(y/2),2);
+return 12742000*Math.asin(Math.sqrt(h));
+}
+function near(la,lo){
+var b=null,m=1e12;
+P.forEach(function(p){
+var d=dist(la,lo,p[1],p[2]);
+if(d<m){m=d;b=p;}
+});
+if(m>8000)return "Location not in list, Leyte";
+return "Near Brgy. "+b[0]+", Palompon, Leyte";
+}
+function lines(){
+var n=new Date();
+var t=n.toLocaleDateString('en-PH',
+{day:'2-digit',month:'short',year:'numeric'})+' '+
+n.toLocaleTimeString('en-PH',
+{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+if(!pos)return [t,gerr||'GPS: nangita pa...'];
+var c=pos.coords;
+return [t,
+'Lat '+c.latitude.toFixed(5)+', Long '+
+c.longitude.toFixed(5)+' (±'+Math.round(c.accuracy)+' m)',
+near(c.latitude,c.longitude),
+'Philippines'];
+}
+setInterval(function(){
+ov.innerHTML=lines().join('<br>');
+},1000);
+
+navigator.mediaDevices.getUserMedia({
+video:{facingMode:{ideal:'environment'},
+width:{ideal:1920},height:{ideal:1080}},
+audio:false
+}).then(function(s){v.srcObject=s;})
+.catch(function(e){alert('Camera: '+e.message);});
+
+navigator.geolocation.watchPosition(
+function(p){pos=p;gerr='';},
+function(e){gerr='GPS error: '+e.message;},
+{enableHighAccuracy:true,maximumAge:0,timeout:20000}
+);
+
+function pad2(n){return (n<10?'0':'')+n;}
+document.getElementById('snap').onclick=function(){
+if(!pos){alert('Hulat sa GPS...');return;}
+var w=v.videoWidth,h=v.videoHeight;
+if(!w){alert('Wala pa ang camera');return;}
+var c=document.createElement('canvas');
+c.width=w;c.height=h;
+var x=c.getContext('2d');
+x.drawImage(v,0,0,w,h);
+var L=lines();
+var fs=Math.round(Math.min(w,h)/26),pd;
+x.font='bold '+fs+'px sans-serif';
+function mw(){
+var m=0;
+L.forEach(function(s){m=Math.max(m,x.measureText(s).width);});
+return m;
+}
+pd=fs*0.6;
+while(mw()>w-2*pd&&fs>10){
+fs--;pd=fs*0.6;
+x.font='bold '+fs+'px sans-serif';
+}
+var lh=fs*1.3,bh=L.length*lh+pd*2;
+x.fillStyle='rgba(0,0,0,.55)';
+x.fillRect(0,h-bh,w,bh);
+x.fillStyle='#fff';
+x.textBaseline='top';
+L.forEach(function(s,i){
+x.fillText(s,pd,h-bh+pd+i*lh);
+});
+var d=new Date();
+nm='TS_'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+
+'_'+pad2(d.getHours())+pad2(d.getMinutes())+
+pad2(d.getSeconds())+'.jpg';
+c.toBlob(function(b){
+blob=b;
+img.src=URL.createObjectURL(b);
+res.style.display='flex';
+},'image/jpeg',0.92);
+};
+document.getElementById('back').onclick=function(){
+res.style.display='none';
+};
+document.getElementById('save').onclick=function(){
+var a=document.createElement('a');
+a.href=img.src;a.download=nm;
+document.body.appendChild(a);a.click();a.remove();
+};
+document.getElementById('share').onclick=function(){
+var f=new File([blob],nm,{type:'image/jpeg'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){
+navigator.share({files:[f]}).catch(function(){});
+}else{alert('Dili suportado ang Share');}
+};
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
