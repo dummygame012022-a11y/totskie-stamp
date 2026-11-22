@@ -52,7 +52,8 @@ var P=[
 ["Taberna",11.0228,124.4408],
 ["Tambis",11.0366,124.4368],
 ["Cantandoy",11.0450,124.4128],
-["Tinago",11.0548,124.4169]
+["Tinago",11.0548,124.4169],
+["Magsaysay",10.9766,124.4251]
 ];
 var pos=null,gerr='',blob=null,nm='';
 var v=document.getElementById('cam');
@@ -72,7 +73,7 @@ P.forEach(function(p){
 var d=dist(la,lo,p[1],p[2]);
 if(d<m){m=d;b=p;}
 });
-if(m>8000)return "Location not in list, Leyte";
+if(m>1000)return "Palompon, Leyte";
 return "Near Brgy. "+b[0]+", Palompon, Leyte";
 }
 function lines(){
