@@ -1,4 +1,4 @@
-var C='ts-v2';
+var C='ts-v3';
 var F=['./','index.html','manifest.json','icon.svg'];
 self.addEventListener('install',function(e){
 e.waitUntil(caches.open(C).then(function(c){
@@ -15,7 +15,12 @@ return x!==C;
 self.clients.claim();
 });
 self.addEventListener('fetch',function(e){
-e.respondWith(caches.match(e.request).then(function(r){
-return r||fetch(e.request);
+if(e.request.method!=='GET')return;
+e.respondWith(fetch(e.request).then(function(r){
+var cp=r.clone();
+caches.open(C).then(function(c){c.put(e.request,cp);});
+return r;
+}).catch(function(){
+return caches.match(e.request);
 }));
 });
