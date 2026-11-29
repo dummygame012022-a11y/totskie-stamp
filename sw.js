@@ -1,4 +1,4 @@
-var C='ts-v3';
+var C='ts-v4';
 var F=['./','index.html','manifest.json','icon.svg'];
 self.addEventListener('install',function(e){
 e.waitUntil(caches.open(C).then(function(c){

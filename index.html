@@ -125,6 +125,12 @@ toast.textContent=t;
 toast.style.display='block';
 setTimeout(function(){toast.style.display='none';},2000);
 }
+function shareNow(b,n){
+var f=new File([b],n,{type:'image/jpeg'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){
+navigator.share({files:[f]}).catch(function(){});
+}else{doSave(b,n);say('Saved ✓');}
+}
 function doSave(b,n){
 var u=URL.createObjectURL(b);
 var a=document.createElement('a');
@@ -173,8 +179,7 @@ blob=b;
 var u=URL.createObjectURL(b);
 img.src=u;thumb.src=u;
 thumb.style.display='block';
-doSave(b,nm);
-say('Saved ✓');
+shareNow(b,nm);
 busy=false;
 },'image/jpeg',0.92);
 };
