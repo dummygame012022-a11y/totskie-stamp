@@ -125,7 +125,15 @@ toast.textContent=t;
 toast.style.display='block';
 setTimeout(function(){toast.style.display='none';},2000);
 }
+function saveNative(b,n){
+var r=new FileReader();
+r.onload=function(){
+Capacitor.registerPlugin('Media').savePhoto({path:r.result,fileName:n.replace('.jpg','')}).then(function(){say('Saved to Gallery ✓');}).catch(function(){doSave(b,n);say('Gallery failed, downloaded');});
+};
+r.readAsDataURL(b);
+}
 function shareNow(b,n){
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){saveNative(b,n);return;}
 var f=new File([b],n,{type:'image/jpeg'});
 if(navigator.canShare&&navigator.canShare({files:[f]})){
 navigator.share({files:[f]}).catch(function(){});
@@ -188,7 +196,7 @@ document.getElementById('back').onclick=function(){
 res.style.display='none';
 };
 document.getElementById('save').onclick=function(){
-if(blob){doSave(blob,nm);say('Saved ✓');}
+if(blob){shareNow(blob,nm);}
 };
 document.getElementById('share').onclick=function(){
 var f=new File([blob],nm,{type:'image/jpeg'});
