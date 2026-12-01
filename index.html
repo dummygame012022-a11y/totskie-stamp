@@ -134,10 +134,7 @@ r.readAsDataURL(b);
 }
 function shareNow(b,n){
 if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){saveNative(b,n);return;}
-var f=new File([b],n,{type:'image/jpeg'});
-if(navigator.canShare&&navigator.canShare({files:[f]})){
-navigator.share({files:[f]}).catch(function(){});
-}else{doSave(b,n);say('Saved ✓');}
+doSave(b,n);say('Saved to Downloads ✓');
 }
 function doSave(b,n){
 var u=URL.createObjectURL(b);
@@ -205,7 +202,7 @@ navigator.share({files:[f]}).catch(function(){});
 }else{alert('Share not supported');}
 };
 if('serviceWorker' in navigator){
-navigator.serviceWorker.register('sw.js');
+navigator.serviceWorker.register('sw.js?v=2');
 }
 </script>
 </body>
