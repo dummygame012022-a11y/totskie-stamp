@@ -145,12 +145,13 @@ document.body.appendChild(a);a.click();a.remove();
 setTimeout(function(){URL.revokeObjectURL(u);},10000);
 }
 
+var ac=null;function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}function tone(f,d,t,v){try{var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+t+d);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+0.02);}catch(e){}}function shutter(){audio();if(!ac)return;tone(1800,0.05,0,0.6);tone(900,0.04,0.03,0.5);}function ding(){tone(880,0.12,0,0.4);tone(1320,0.18,0.12,0.4);}function B(on){var s=document.getElementById('snap');s.style.background=on?'#fb8c00':'';s.style.opacity=on?'.5':'';}
 document.getElementById('snap').onclick=function(){
-if(busy)return;
+if(busy)return;audio();
 if(!pos){alert('Waiting for GPS...');return;}
 var w=v.videoWidth,h=v.videoHeight;
 if(!w){alert('Camera not ready');return;}
-busy=true;
+busy=true;shutter();B(1);
 var c=document.createElement('canvas');
 c.width=w;c.height=h;
 var x=c.getContext('2d');
@@ -186,7 +187,7 @@ var u=URL.createObjectURL(b);
 img.src=u;thumb.src=u;
 thumb.style.display='block';
 shareNow(b,nm);
-busy=false;
+ding();setTimeout(function(){busy=false;B(0);},900);
 },'image/jpeg',0.92);
 };
 thumb.onclick=function(){res.style.display='flex';};
